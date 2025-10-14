@@ -6,7 +6,7 @@ Proyecto de agente conversacional para un analista de Aseguramiento de Ingresos 
 
 - **Backend (FastAPI)**: expone `/api/chat`, consulta Oracle mediante `cx_Oracle` y coordina la generacion de respuestas con el modelo de lenguaje.
 - **Oracle**: tabla autorizada que contiene los fragmentos de conocimiento que se pueden usar en las respuestas.
-- **Modelo de IA**: endpoint local estilo OpenAI (`/chat/completions`) que entrega la respuesta final del agente.
+- **Modelo de IA**: cliente oficial de OpenAI (Python) apuntando a tu endpoint local compatible (se configura `MODEL_BASE_URL` y `MODEL_API_KEY`).
 - **Frontend (Vue + Vite)**: aplicacion de chat que consume el backend y muestra la trazabilidad de los fragmentos consultados.
 
 ## Inicio rapido
@@ -97,6 +97,17 @@ which sqlplus || echo "Instala Oracle Instant Client y agrega sqlplus al PATH"
   sudo rpm -ivh oracle-instantclient-basic*.rpm
   ```
   Ajusta el nombre del paquete de Oracle al archivo descargado y exporta `LD_LIBRARY_PATH` apuntando al directorio del cliente.
+
+### Variables de entorno del modelo (OpenAI)
+
+El backend usa la libreria oficial `openai` y se conecta a un endpoint OpenAI‑compatible configurando:
+
+- `MODEL_BASE_URL` (p. ej. `http://172.19.242.56:5050/v1`)
+- `MODEL_NAME` (p. ej. `GPT-OSS:20b`)
+- `MODEL_API_KEY` (enviado como `Authorization: Bearer <token>`)
+- Opcionales: `MODEL_AUTH_HEADER`, `MODEL_AUTH_SCHEME` si tu pasarela exige cabecera/valor distintos (normalmente no es necesario con el cliente oficial).
+
+Configura estas claves en `backend/.env`.
 
 ```sql
 CREATE TABLE AI_KNOWLEDGE (

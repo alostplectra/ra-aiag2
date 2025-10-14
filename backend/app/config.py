@@ -20,6 +20,9 @@ class ModelConfig:
     model: str = "GPT-OSS:20b"
     temperature: float = 0.0
     max_tokens: int = 512
+    api_key: str | None = None
+    auth_header: str = "Authorization"
+    auth_scheme: str = "Bearer"
 
 
 @dataclass
@@ -49,6 +52,9 @@ def load_config() -> AppConfig:
         model=os.getenv("MODEL_NAME", "GPT-OSS:20b"),
         temperature=float(os.getenv("MODEL_TEMPERATURE", "0.0")),
         max_tokens=int(os.getenv("MODEL_MAX_TOKENS", "512")),
+        api_key=os.getenv("MODEL_API_KEY"),
+        auth_header=os.getenv("MODEL_AUTH_HEADER", "Authorization"),
+        auth_scheme=os.getenv("MODEL_AUTH_SCHEME", "Bearer"),
     )
     max_rows = int(os.getenv("ORACLE_MAX_ROWS", "20"))
     similarity_threshold = float(os.getenv("SIMILARITY_THRESHOLD", "0.1"))

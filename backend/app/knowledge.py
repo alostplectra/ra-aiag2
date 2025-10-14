@@ -3,7 +3,7 @@ from __future__ import annotations
 import textwrap
 from typing import Any
 
-import requests
+from openai import OpenAI
 
 from .config import AppConfig
 from .oracle_client import OracleClient
@@ -18,6 +18,11 @@ class KnowledgeAgent:
     def __init__(self, oracle_client: OracleClient, config: AppConfig) -> None:
         self._oracle = oracle_client
         self._config = config
+        # OpenAI-compatible client: uses base_url and api_key to hit local endpoint
+        self._client = OpenAI(
+            base_url=self._config.model.base_url,
+            api_key=self._config.model.api_key or "sk-no-key",
+        )
 
     def generate_response(
         self, message: str, history: list[dict[str, str]] | None = None
@@ -88,26 +93,17 @@ class KnowledgeAgent:
         ).strip()
 
     def _call_model(self, prompt: str) -> str:
-        payload = {
-            "model": self._config.model.model,
-            "temperature": self._config.model.temperature,
-            "max_tokens": self._config.model.max_tokens,
-            "messages": [
+        # The OpenAI client sets Authorization: Bearer <api_key> automatically
+        # and sends HTTP to the configured base_url.
+        completion = self._client.chat.completions.create(
+            model=self._config.model.model,
+            temperature=self._config.model.temperature,
+            max_tokens=self._config.model.max_tokens,
+            messages=[
                 {"role": "system", "content": "Eres un analista de datos de aseguramiento de ingresos."},
                 {"role": "user", "content": prompt},
             ],
-        }
-
-        response = requests.post(
-            f"{self._config.model.base_url}/chat/completions",
-            json=payload,
-            timeout=60,
         )
-        response.raise_for_status()
-        data = response.json()
-
-        choices = data.get("choices", [])
-        if not choices:
+        if not completion or not completion.choices:
             return ""
-
-        return choices[0]["message"]["content"]
+        return completion.choices[0].message.content or ""
